@@ -1,0 +1,35 @@
+name: Build APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Unpack ZIP
+        run: |
+          if [ -f LeanTrack.zip ]; then
+            unzip -o LeanTrack.zip
+            rm LeanTrack.zip
+            git config user.name github-actions
+            git config user.email github-actions@github.com
+            git add -A
+            git commit -m "Unpack LeanTrack.zip"
+            git push
+          fi
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: "8.10.2"
+      - run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v6
+        with:
+          name: LeanTrack-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
